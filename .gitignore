@@ -1,0 +1,5 @@
+cowrie-env/
+var/
+*.key
+*.pem
+.env

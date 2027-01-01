@@ -16,7 +16,7 @@ flowchart LR
 
 ## Progress
 - [x] Local Cowrie setup and first log evidence
-- [ ] Python log analyser with tests
+- [x] Python log analyser with tests
 - [ ] Secure server deployment
 - [ ] Detection rules mapped to MITRE ATT&CK
 - [ ] Dashboard and final report

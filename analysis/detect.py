@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Detection rules for Cowrie JSON logs. Log text is untrusted: never executed."""
-import html, json, re, sys
+import argparse, html, json, os, re, sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
@@ -92,22 +92,37 @@ def dashboard(totals, passwords, alerts):
             + "<h2>Top passwords</h2>" + table(["Password", "Tries"], passwords))
 
 
-def main(path):
+def arguments(argv):
+    p = argparse.ArgumentParser(description="Run detection rules on a Cowrie JSON log.")
+    p.add_argument("log")
+    p.add_argument("--rules", default="rules.json", help="threshold file")
+    p.add_argument("--out", default="results", help="output folder")
+    return p.parse_args(argv)
+
+
+def main(argv):
+    args = arguments(argv)
+    path, out = args.log, args.out
+    config = {}
+    if os.path.exists(args.rules):
+        with open(args.rules) as f:
+            config = json.load(f)
+    os.makedirs(out, exist_ok=True)
     with open(path, errors="replace") as f:
         events = load(f)
-    alerts, (totals, passwords) = detect(events), summary(events)
+    alerts, (totals, passwords) = detect(events, config), summary(events)
     for k, v in totals.items():
         print(f"{k}: {v}")
     for a in alerts:
         print(f"ALERT {a['rule']} {a['severity']:6} {a['name']} ({a['technique']})")
-    with open("results/dashboard.html", "w") as f:
+    with open(os.path.join(out, "dashboard.html"), "w") as f:
         f.write(dashboard(totals, passwords, alerts))
-    with open("results/alerts.json", "w") as f:
+    with open(os.path.join(out, "alerts.json"), "w") as f:
         json.dump(alerts, f, indent=2)
-    with open("results/events-clean.jsonl", "w") as f:
+    with open(os.path.join(out, "events-clean.jsonl"), "w") as f:
         for e in events:
             f.write(json.dumps({k: e[k] for k in KEEP if k in e}) + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1:])

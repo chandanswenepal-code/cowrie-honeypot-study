@@ -29,6 +29,11 @@ class Rules(unittest.TestCase):
         lines = [line("cowrie.login.failed", i, password="x", src_ip=f"10.0.0.{i}") for i in range(3)]
         self.assertEqual(rules(lines), {"R6"})
 
+    def test_custom_threshold(self):
+        lines = [line("cowrie.login.failed", i, password="x") for i in range(2)]
+        found = detect(load(lines), {"fast_failures": 2})
+        self.assertEqual([a["rule"] for a in found], ["R1"])
+
     def test_commands(self):
         cmds = ["whoami", "uname -a", "cat /etc/passwd", "wget http://192.0.2.1/a"]
         lines = [line("cowrie.command.input", i, input=c) for i, c in enumerate(cmds)]

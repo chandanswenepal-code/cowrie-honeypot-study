@@ -1,0 +1,15 @@
+title: Tool download command on honeypot
+status: experimental
+description: Single-event companion to the Python rules.
+logsource:
+    product: cowrie
+detection:
+    selection:
+        eventid: cowrie.command.input
+        input|contains: ['wget ', 'curl ', 'tftp ', 'ftpget ']
+    condition: selection
+falsepositives:
+    - Administrators or your own testing
+level: medium
+tags:
+    - attack.t1105

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Detection rules for Cowrie JSON logs. Log text is untrusted: never executed."""
-import argparse, html, json, os, re, sys
+import argparse, csv, html, json, os, re, sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
@@ -93,6 +93,20 @@ def dashboard(totals, passwords, alerts):
             + "<h2>Top passwords</h2>" + table(["Password", "Tries"], passwords))
 
 
+def safe_cell(value):
+    """Stop spreadsheet programs from running attacker text as a formula."""
+    text = str(value)
+    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
+def write_csv(path, alerts):
+    fields = ["time", "rule", "name", "technique", "severity", "src_ip", "evidence"]
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(fields)
+        writer.writerows([safe_cell(a.get(k, "")) for k in fields] for a in alerts)
+
+
 def arguments(argv):
     p = argparse.ArgumentParser(description="Run detection rules on a Cowrie JSON log.")
     p.add_argument("log")
@@ -120,6 +134,7 @@ def main(argv):
         f.write(dashboard(totals, passwords, alerts))
     with open(os.path.join(out, "alerts.json"), "w") as f:
         json.dump(alerts, f, indent=2)
+    write_csv(os.path.join(out, "alerts.csv"), alerts)
     with open(os.path.join(out, "events-clean.jsonl"), "w") as f:
         for e in events:
             f.write(json.dumps({k: e[k] for k in KEEP if k in e}) + "\n")

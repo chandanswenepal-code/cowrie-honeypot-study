@@ -20,6 +20,8 @@ flowchart LR
 
 **[How well do the rules work?](EVALUATION.md)** Measured on labelled synthetic cases, including where they fail.
 
+**More:** [Tuning](docs/tuning.md) · [Sigma rules](detections)
+
 **Run it:** `bash tools/run.sh` · **Report:** [REPORT.md](REPORT.md) · **Alerts:** [alerts.json](results/alerts.json)
 
 Built with help from an AI assistant.

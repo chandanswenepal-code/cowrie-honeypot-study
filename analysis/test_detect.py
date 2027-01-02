@@ -1,5 +1,5 @@
 import json, unittest
-from detect import load, detect, dashboard
+from detect import load, detect, dashboard, safe_cell
 
 
 def line(eventid, second, **extra):
@@ -33,6 +33,10 @@ class Rules(unittest.TestCase):
         lines = [line("cowrie.login.failed", i, password="x") for i in range(2)]
         found = detect(load(lines), {"fast_failures": 2})
         self.assertEqual([a["rule"] for a in found], ["R1"])
+
+    def test_csv_formula_is_neutralised(self):
+        self.assertEqual(safe_cell("=1+1"), "'=1+1")
+        self.assertEqual(safe_cell("whoami"), "whoami")
 
     def test_commands(self):
         cmds = ["whoami", "uname -a", "cat /etc/passwd", "wget http://192.0.2.1/a"]

@@ -1,0 +1,15 @@
+title: Discovery command on honeypot
+status: experimental
+description: Single-event companion to the Python rules.
+logsource:
+    product: cowrie
+detection:
+    selection:
+        eventid: cowrie.command.input
+        input|contains: ['whoami', 'uname', '/etc/passwd', '/proc/cpuinfo']
+    condition: selection
+falsepositives:
+    - Administrators or your own testing
+level: medium
+tags:
+    - attack.t1082

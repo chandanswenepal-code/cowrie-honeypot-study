@@ -38,7 +38,8 @@ def detect(events, config=None):
         if (rule, key) not in seen:
             seen.add((rule, key))
             alerts.append({"rule": rule, "name": name, "technique": technique,
-                           "severity": severity, "src_ip": e["src_ip"], "time": e["timestamp"]})
+                           "severity": severity, "src_ip": e["src_ip"], "time": e["timestamp"],
+                           "evidence": e.get("input") or e.get("eventid", "")})
 
     for e in events:
         ip, kind = e["src_ip"], e.get("eventid", "")

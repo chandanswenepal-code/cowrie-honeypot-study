@@ -28,6 +28,7 @@ def load(lines):
 
 def detect(events):
     alerts, seen, failed, discovery = [], set(), defaultdict(list), defaultdict(list)
+    sprayed = defaultdict(list)
 
     def alert(rule, name, technique, severity, e, key):
         if (rule, key) not in seen:
@@ -41,6 +42,12 @@ def detect(events):
             failed[ip].append(e["time"])
             if sum(e["time"] - t <= timedelta(seconds=60) for t in failed[ip]) >= 5:
                 alert("R1", "Password guessing", "T1110.001", "Medium", e, ip)
+            elif ("R1", ip) not in seen and sum(e["time"] - t <= timedelta(hours=1) for t in failed[ip]) >= 5:
+                alert("R5", "Slow password guessing", "T1110.001", "Low", e, ip)
+            password = e["password"]
+            sprayed[password].append((e["time"], ip))
+            if len({a for t, a in sprayed[password] if e["time"] - t <= timedelta(minutes=10)}) >= 3:
+                alert("R6", "Same password from many sources", "T1110.003", "Medium", e, password)
         elif kind == "cowrie.login.success":
             if sum(e["time"] - t <= timedelta(minutes=5) for t in failed[ip]) >= 3:
                 alert("R2", "Login success after failures", "T1110", "High", e, ip)

@@ -21,9 +21,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(rules([line("cowrie.login.failed", 1, password="x"),
                                 line("cowrie.login.success", 5, password="y")]), set())
 
-    def test_slow_guessing_is_missed(self):  # known limit
+    def test_slow_guessing(self):
         lines = [line("cowrie.login.failed", i * 120, password="x") for i in range(5)]
-        self.assertEqual(rules(lines), set())
+        self.assertEqual(rules(lines), {"R5"})
+
+    def test_same_password_many_sources(self):
+        lines = [line("cowrie.login.failed", i, password="x", src_ip=f"10.0.0.{i}") for i in range(3)]
+        self.assertEqual(rules(lines), {"R6"})
 
     def test_commands(self):
         cmds = ["whoami", "uname -a", "cat /etc/passwd", "wget http://192.0.2.1/a"]

@@ -13,4 +13,4 @@ One source guessed passwords for `root`, got in, looked around the system and tr
 Block the source, change the password, disable password login for root, use SSH keys and check for downloaded files.
 
 ## Limits
-Simulated data from one local address. Slow guessing evades R1. R3 misses discovery spread over more than five minutes. R4 can flag legitimate downloads. A honeypot is not a real server.
+Simulated data from one local address. Guessing slower than five tries an hour evades R1 and R5. R3 misses discovery spread over more than five minutes. R4 can flag legitimate downloads. A honeypot is not a real server.

@@ -90,6 +90,7 @@ def dashboard(totals, passwords, alerts):
             "<h2>Totals</h2>" + table(["Measure", "Count"], totals.items())
             + "<h2>Alerts</h2>" + table(["Rule", "Detection", "ATT&CK", "Severity", "Source"],
                 [(a["rule"], a["name"], a["technique"], a["severity"], a["src_ip"]) for a in alerts])
+            + "<h2>Alerts by source</h2>" + table(["Source", "Alerts"], Counter(a["src_ip"] for a in alerts).most_common())
             + "<h2>Top passwords</h2>" + table(["Password", "Tries"], passwords))
 
 

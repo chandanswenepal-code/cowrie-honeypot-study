@@ -26,7 +26,11 @@ def load(lines):
     return sorted(events, key=lambda e: e["time"])
 
 
-def detect(events):
+DEFAULTS = {"fast_failures": 5, "failures_before_success": 3, "discovery_items": 3, "spray_sources": 3}
+
+
+def detect(events, config=None):
+    cfg = {**DEFAULTS, **(config or {})}
     alerts, seen, failed, discovery = [], set(), defaultdict(list), defaultdict(list)
     sprayed = defaultdict(list)
 
@@ -40,21 +44,21 @@ def detect(events):
         ip, kind = e["src_ip"], e.get("eventid", "")
         if kind == "cowrie.login.failed" and "password" in e:
             failed[ip].append(e["time"])
-            if sum(e["time"] - t <= timedelta(seconds=60) for t in failed[ip]) >= 5:
+            if sum(e["time"] - t <= timedelta(seconds=60) for t in failed[ip]) >= cfg["fast_failures"]:
                 alert("R1", "Password guessing", "T1110.001", "Medium", e, ip)
             elif ("R1", ip) not in seen and sum(e["time"] - t <= timedelta(hours=1) for t in failed[ip]) >= 5:
                 alert("R5", "Slow password guessing", "T1110.001", "Low", e, ip)
             password = e["password"]
             sprayed[password].append((e["time"], ip))
-            if len({a for t, a in sprayed[password] if e["time"] - t <= timedelta(minutes=10)}) >= 3:
+            if len({a for t, a in sprayed[password] if e["time"] - t <= timedelta(minutes=10)}) >= cfg["spray_sources"]:
                 alert("R6", "Same password from many sources", "T1110.003", "Medium", e, password)
         elif kind == "cowrie.login.success":
-            if sum(e["time"] - t <= timedelta(minutes=5) for t in failed[ip]) >= 3:
+            if sum(e["time"] - t <= timedelta(minutes=5) for t in failed[ip]) >= cfg["failures_before_success"]:
                 alert("R2", "Login success after failures", "T1110", "High", e, ip)
         elif kind == "cowrie.command.input":
             command, session = e.get("input", ""), e.get("session")
             discovery[ip] += [(e["time"], m.group(0)) for m in DISCOVERY.finditer(command)]
-            if len({item for t, item in discovery[ip] if e["time"] - t <= timedelta(minutes=5)}) >= 3:
+            if len({item for t, item in discovery[ip] if e["time"] - t <= timedelta(minutes=5)}) >= cfg["discovery_items"]:
                 alert("R3", "System discovery", "T1082 / T1033", "Medium", e, ip)
             if DOWNLOAD.search(command):
                 alert("R4", "Tool download attempt", "T1105", "High", e, session)

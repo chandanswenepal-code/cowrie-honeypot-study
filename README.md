@@ -1,32 +1,21 @@
-# Cowrie Honeypot Study
+# Cowrie Honeypot Detection Lab
 
-Collecting attacker behaviour safely, turning it into tested detection rules and reporting what I learn.
+**In one minute:** I ran an SSH honeypot in my own lab, simulated an attack against it, and wrote Python rules that detect each stage and map it to MITRE ATT&CK.
 
-**Status:** Day 1 complete (local test). No public deployment and no real attack data yet.
+> The attack data is **simulated by me**, not from real attackers. Nothing was exposed to the internet.
 
-## Planned design
 ```mermaid
 flowchart LR
-    A[Internet visitors] --> B[Isolated cloud server<br/>Cowrie honeypot]
-    B --> C[JSON logs]
-    C --> D[Python analyser]
-    D --> E[Detection rules]
-    E --> F[Report and dashboard]
+    A[Simulated attacker] --> B[Cowrie honeypot] --> C[JSON log] --> D[Python rules] --> E[Alerts and dashboard]
 ```
 
-## Progress
-- [x] Local Cowrie setup and first log evidence
-- [x] Python log analyser with tests
-- [ ] Secure server deployment
-- [ ] Detection rules mapped to MITRE ATT&CK
-- [ ] Dashboard and final report
+| Rule | Detects | Trigger | ATT&CK |
+| --- | --- | --- | --- |
+| R1 | Password guessing | 5 failures from one address in 60 s | T1110.001 |
+| R2 | Success after failures | success after 3 failures in 5 min | T1110 |
+| R3 | System discovery | 3 different discovery items from one address in 5 min | T1082 / T1033 |
+| R4 | Tool download attempt | wget, curl, tftp or ftpget | T1105 |
 
-## Documentation
-- [Local setup](docs/setup.md)
-- [Day 1 log](logs/day-01.md)
-- [Day 1 evidence](logs/day-01-local-test.jsonl) (my own test, not a real attack)
+**Run it:** `bash tools/run.sh` · **Report:** [REPORT.md](REPORT.md) · **Alerts:** [alerts.json](results/alerts.json)
 
-## Safety
-No public honeypot from home. Keys and secrets stay out of Git. Attacker files are never run, and real IP addresses will be masked.
-
-Built with guidance from an AI assistant.
+Built with help from an AI assistant.

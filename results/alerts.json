@@ -1,0 +1,34 @@
+[
+  {
+    "rule": "R1",
+    "name": "Password guessing",
+    "technique": "T1110.001",
+    "severity": "Medium",
+    "src_ip": "127.0.0.1",
+    "time": "2027-01-02T19:33:27.006999Z"
+  },
+  {
+    "rule": "R2",
+    "name": "Login success after failures",
+    "technique": "T1110",
+    "severity": "High",
+    "src_ip": "127.0.0.1",
+    "time": "2027-01-02T19:33:29.155324Z"
+  },
+  {
+    "rule": "R3",
+    "name": "System discovery",
+    "technique": "T1082 / T1033",
+    "severity": "Medium",
+    "src_ip": "127.0.0.1",
+    "time": "2027-01-02T19:33:29.296289Z"
+  },
+  {
+    "rule": "R4",
+    "name": "Tool download attempt",
+    "technique": "T1105",
+    "severity": "High",
+    "src_ip": "127.0.0.1",
+    "time": "2027-01-02T19:33:29.366315Z"
+  }
+]

